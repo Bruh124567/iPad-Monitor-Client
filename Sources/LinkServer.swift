@@ -177,10 +177,10 @@ final class LinkServer {
                completion: .contentProcessed { _ in })
     }
 
-    /// Sends this iPad's preferences to the PC, which answers with the effective flags.
-    func sendSettingsUpdate(_ preferences: FeatureFlags) {
+    /// Tells the PC which features should now be on, after a switch was moved on this iPad.
+    func sendSettingsUpdate(_ flags: FeatureFlags) {
         var writer = ByteWriter()
-        writer.u16(preferences.rawValue)
+        writer.u16(flags.rawValue)
         writer.u16(0)   // reserved, same layout as the PC's update
         let payload = writer.data
         queue.async { [weak self] in

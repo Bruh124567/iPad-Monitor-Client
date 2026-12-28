@@ -1,17 +1,14 @@
 import UIKit
 
-/// Lets the user change this iPad's preferences. Changes are saved immediately.
-/// The switches always show the preferences; a note marks features the PC has turned off.
+/// Lets the user change the iPad's feature settings. Changes are saved immediately.
 final class SettingsViewController: UIViewController {
     private let onSettingsChanged: (FeatureFlags) -> Void
-    private var details: [FeatureFlags: (label: UILabel, text: String)] = [:]
-    /// Features the user wants on but the PC has off. Empty while disconnected.
-    private var offOnPC: FeatureFlags
+    private var toggles: [FeatureFlags: UISwitch] = [:]
+    /// What the switches show: the features on for this connection, or the saved preferences while disconnected.
+    private var flags: FeatureFlags
 
-    /// `effectiveFlags` are the features currently on for this connection, or nil while disconnected.
-    init(effectiveFlags: FeatureFlags? = nil, onSettingsChanged: @escaping (FeatureFlags) -> Void = { _ in }) {
-        let preferences = AppSettings.flags
-        self.offOnPC = preferences.subtracting(effectiveFlags ?? preferences)
+    init(flags: FeatureFlags = AppSettings.flags, onSettingsChanged: @escaping (FeatureFlags) -> Void = { _ in }) {
+        self.flags = flags
         self.onSettingsChanged = onSettingsChanged
         super.init(nibName: nil, bundle: nil)
     }
@@ -44,7 +41,7 @@ final class SettingsViewController: UIViewController {
         let overlay = makeRow("Battery and FPS overlay", "Show them in the top-left corner while connected.", flag: .overlay)
 
         let footer = UILabel()
-        footer.text = "Changes apply immediately while connected. The PC host can also switch each feature off."
+        footer.text = "Changes apply immediately while connected. The PC host can also update each feature."
         footer.font = .systemFont(ofSize: 13)
         footer.textColor = .gray
         footer.numberOfLines = 0
@@ -59,18 +56,13 @@ final class SettingsViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -28),
         ])
-        updateDetails()
     }
 
-    /// Updates the "turned off on the PC" notes. The iPad's preferences and switches stay as they are.
-    func apply(effectiveFlags: FeatureFlags) {
-        offOnPC = AppSettings.flags.subtracting(effectiveFlags)
-        updateDetails()
-    }
-
-    private func updateDetails() {
-        for (flag, detail) in details {
-            detail.label.text = offOnPC.contains(flag) ? detail.text + "\nTurned off on the PC." : detail.text
+    /// Applies a settings update received from the connected host without saving it or sending it back.
+    func apply(flags: FeatureFlags) {
+        self.flags = flags
+        for (flag, toggle) in toggles {
+            toggle.setOn(flags.contains(flag), animated: viewIfLoaded?.window != nil)
         }
     }
 
@@ -81,17 +73,18 @@ final class SettingsViewController: UIViewController {
         titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
 
         let detailLabel = UILabel()
+        detailLabel.text = detail
         detailLabel.textColor = .lightGray
         detailLabel.font = .systemFont(ofSize: 13)
         detailLabel.numberOfLines = 0
-        details[flag] = (detailLabel, detail)
 
         let labels = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
         labels.axis = .vertical
         labels.spacing = 2
 
         let toggle = UISwitch()
-        toggle.isOn = AppSettings.flags.contains(flag)
+        toggle.isOn = flags.contains(flag)
+        toggles[flag] = toggle
         toggle.addAction(UIAction { [weak self, weak toggle] _ in
             guard let self, let toggle else { return }
             self.set(flag: flag, enabled: toggle.isOn)
@@ -105,18 +98,12 @@ final class SettingsViewController: UIViewController {
     }
 
     private func set(flag: FeatureFlags, enabled: Bool) {
-        var flags = AppSettings.flags
         if enabled {
             flags.insert(flag)
         } else {
             flags.remove(flag)
         }
-        AppSettings.save(flags)
+        AppSettings.set(flag, enabled: enabled)
         onSettingsChanged(flags)
-        if enabled {
-            // Not known to be off on the PC until it answers.
-            offOnPC.remove(flag)
-            updateDetails()
-        }
     }
 }
