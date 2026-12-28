@@ -18,9 +18,11 @@ enum Proto {
         static let ping: UInt16 = 4
         static let pong: UInt16 = 5
         static let bye: UInt16 = 6
+        static let requestKeyframe: UInt16 = 7   // iPad -> PC, empty payload
     }
     enum Video {
         static let frameRawBgra: UInt16 = 1
+        static let frameH264: UInt16 = 2
     }
     enum Telemetry {
         static let deviceStatus: UInt16 = 1
@@ -32,6 +34,10 @@ struct FeatureFlags: OptionSet, Hashable {
     static let touch = FeatureFlags(rawValue: 1 << 0)
     static let audio = FeatureFlags(rawValue: 1 << 1)
     static let overlay = FeatureFlags(rawValue: 1 << 2)
+    static let h264 = FeatureFlags(rawValue: 1 << 3)
+
+    /// What this app can do, as opposed to what the user switched on. Part of every set of flags sent to the PC.
+    static let capabilities: FeatureFlags = [.h264]
 }
 
 struct ByteWriter {

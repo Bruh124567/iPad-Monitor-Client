@@ -1,3 +1,4 @@
+import CoreVideo
 import MetalKit
 import UIKit
 
@@ -9,10 +10,17 @@ final class VideoView: MTKView {
 
     private let commandQueue: MTLCommandQueue
     private let pipeline: MTLRenderPipelineState
+    private let textureCache: CVMetalTextureCache
     private var texture: MTLTexture?
+    private var decodedTexture: CVMetalTexture?   // owns `texture` when it is a decoded picture, else nil
     private let lock = NSLock()
-    private var pending: (width: Int, height: Int, data: Data)?
+    private var pending: Frame?
     private var drawScheduled = false
+
+    private enum Frame {
+        case raw(width: Int, height: Int, bgra: Data)
+        case decoded(CVPixelBuffer)
+    }
 
     private static let shaderSource = """
     #include <metal_stdlib>
@@ -46,6 +54,11 @@ final class VideoView: MTKView {
         } catch {
             fatalError("Metal pipeline setup failed: \(error)")
         }
+        var newCache: CVMetalTextureCache?
+        guard CVMetalTextureCacheCreate(kCFAllocatorDefault, nil, dev, nil, &newCache) == kCVReturnSuccess, let cache = newCache else {
+            fatalError("Metal texture cache setup failed")
+        }
+        textureCache = cache
         commandQueue = queue
         super.init(frame: .zero, device: dev)
         colorPixelFormat = .bgra8Unorm
@@ -62,8 +75,17 @@ final class VideoView: MTKView {
 
     /// Thread-safe. `data` must hold width * height * 4 bytes of BGRA pixels.
     func submit(width: Int, height: Int, bgra: Data) {
+        submit(.raw(width: width, height: height, bgra: bgra))
+    }
+
+    /// Thread-safe. `picture` must be a Metal-compatible 32BGRA buffer.
+    func submit(_ picture: CVPixelBuffer) {
+        submit(.decoded(picture))
+    }
+
+    private func submit(_ frame: Frame) {
         lock.lock()
-        pending = (width, height, bgra)
+        pending = frame
         let needsDraw = !drawScheduled
         drawScheduled = true
         lock.unlock()
@@ -78,6 +100,7 @@ final class VideoView: MTKView {
         pending = nil
         lock.unlock()
         texture = nil
+        decodedTexture = nil
     }
 
     override func draw(_ rect: CGRect) {
@@ -86,7 +109,11 @@ final class VideoView: MTKView {
         pending = nil
         drawScheduled = false
         lock.unlock()
-        if let frame = frame { upload(frame.width, frame.height, frame.data) }
+        switch frame {
+        case .raw(let width, let height, let bgra)?: upload(width, height, bgra)
+        case .decoded(let picture)?: use(picture)
+        case nil: break
+        }
 
         guard let tex = texture,
               let drawable = currentDrawable,
@@ -102,12 +129,31 @@ final class VideoView: MTKView {
         enc.setFragmentTexture(tex, index: 0)
         enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         enc.endEncoding()
+        if let decoded = decodedTexture {
+            // Keeps the decoder from reusing the picture while the GPU is still reading it.
+            cmd.addCompletedHandler { _ in withExtendedLifetime(decoded) {} }
+        }
         cmd.present(drawable)
         cmd.commit()
         onFrameDrawn?()
     }
 
+    /// Shows a decoded picture without copying it.
+    private func use(_ picture: CVPixelBuffer) {
+        var created: CVMetalTexture?
+        let status = CVMetalTextureCacheCreateTextureFromImage(
+            kCFAllocatorDefault, textureCache, picture, nil, .bgra8Unorm,
+            CVPixelBufferGetWidth(picture), CVPixelBufferGetHeight(picture), 0, &created)
+        guard status == kCVReturnSuccess, let wrapped = created, let newTexture = CVMetalTextureGetTexture(wrapped) else { return }
+        decodedTexture = wrapped
+        texture = newTexture
+    }
+
     private func upload(_ width: Int, _ height: Int, _ data: Data) {
+        if decodedTexture != nil {   // that texture is the decoder's memory, so don't write into it
+            decodedTexture = nil
+            texture = nil
+        }
         if texture == nil || texture!.width != width || texture!.height != height {
             let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width, height: height, mipmapped: false)
             desc.usage = .shaderRead
