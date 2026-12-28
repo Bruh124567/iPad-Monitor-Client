@@ -43,10 +43,11 @@ This is the iPad app for iPad Monitor. The Windows host lives in [ipad-monitor-h
 - `Sources/LinkServer.swift` listens on TCP port 7878 and handles the connection. The PC reaches that port through the USB cable, so no Wi-Fi is involved.
 - `Sources/Protocol.swift` contains the wire protocol: message IDs, feature flags, and frame encoding and parsing.
 - `Sources/VideoView.swift` draws received frames with Metal.
-- `Sources/AppSettings.swift` stores the touch, audio, and overlay settings in `UserDefaults`.
+- `Sources/TouchView.swift` covers the video and sends touches. `Sources/TouchTracker.swift` builds the touchscreen messages and `Sources/TrackpadTracker.swift` turns gestures into pointer messages for Trackpad mode.
+- `Sources/AppSettings.swift` stores the touch, audio, overlay, and Trackpad mode settings in `UserDefaults`.
 - `Sources/AppIcon.icon` is the Icon Composer app icon.
 
-The app currently shows uncompressed BGRA frames. The touch and audio switches are synced with the PC, but the app does not send touches or play sound yet.
+The app currently shows uncompressed BGRA frames. The touch and audio switches are synced with the PC, but the app does not play sound yet.
 
 ## Working With the Windows Host
 
