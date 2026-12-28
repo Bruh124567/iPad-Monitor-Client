@@ -89,4 +89,16 @@ final class RootViewController: UIViewController, LinkServerDelegate {
     func linkDidDecodeFrame(_ picture: CVPixelBuffer) {
         videoView.submit(picture)
     }
+
+    func linkDidPauseVideo() {
+        connectedVC?.videoPaused()
+    }
+
+    func linkDidReceiveCursor(shape: CursorShape) {
+        videoView.setPointer(shape: shape)
+    }
+
+    func linkDidReceiveCursor(position: CursorPosition) {
+        videoView.setPointer(position: position)
+    }
 }

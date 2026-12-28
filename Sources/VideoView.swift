@@ -2,7 +2,8 @@ import CoreVideo
 import MetalKit
 import UIKit
 
-/// Draws the newest received frame, letterboxed to keep the aspect ratio. Frames can be submitted from
+/// Draws the newest received frame, letterboxed to keep the aspect ratio, and the PC's mouse pointer on top
+/// of it. The pointer is a separate layer, so it moves without waiting for the next frame. Frames can be submitted from
 /// any thread; if frames arrive faster than the screen can draw them, older ones are dropped.
 final class VideoView: MTKView {
     /// Called on the main thread each time a frame has been drawn (used for the FPS counter).
@@ -16,6 +17,18 @@ final class VideoView: MTKView {
     private let lock = NSLock()
     private var pending: Frame?
     private var drawScheduled = false
+
+    // The pointer. Main thread only.
+    private let pointerArea = UIView()   // covers the picture, so the pointer is cut off at its edges
+    private let pointerView = UIImageView()
+    private var pointerShape: (id: UInt32, size: CGSize)?
+    private var pointerPosition: CursorPosition?
+    private var pictureSize = CGSize.zero
+
+    /// Main thread. Hides the pointer while the video is paused.
+    var hidesPointer = false {
+        didSet { if hidesPointer != oldValue { layoutPointer() } }
+    }
 
     private enum Frame {
         case raw(width: Int, height: Int, bgra: Data)
@@ -67,6 +80,12 @@ final class VideoView: MTKView {
         enableSetNeedsDisplay = false
         clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         isOpaque = true
+
+        pointerArea.isUserInteractionEnabled = false
+        pointerArea.clipsToBounds = true
+        pointerView.isHidden = true
+        pointerArea.addSubview(pointerView)
+        addSubview(pointerArea)
     }
 
     required init(coder: NSCoder) {
@@ -101,6 +120,53 @@ final class VideoView: MTKView {
         lock.unlock()
         texture = nil
         decodedTexture = nil
+        pictureSize = .zero
+        pointerShape = nil
+        pointerPosition = nil
+        hidesPointer = false
+        pointerView.image = nil
+        layoutPointer()
+    }
+
+    /// Main thread. The new look shows from the next position that refers to it.
+    func setPointer(shape: CursorShape) {
+        let alphaFirst = CGBitmapInfo(rawValue: CGImageAlphaInfo.first.rawValue).union(.byteOrder32Little)
+        guard let provider = CGDataProvider(data: shape.bgra as CFData),
+              let image = CGImage(
+                width: shape.width, height: shape.height, bitsPerComponent: 8, bitsPerPixel: 32,
+                bytesPerRow: shape.width * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: alphaFirst,
+                provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return }
+        pointerView.image = UIImage(cgImage: image)
+        pointerShape = (shape.id, CGSize(width: shape.width, height: shape.height))
+    }
+
+    /// Main thread.
+    func setPointer(position: CursorPosition) {
+        pointerPosition = position
+        layoutPointer()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layoutPointer()
+    }
+
+    private func layoutPointer() {
+        guard !hidesPointer, pictureSize.width > 0, pictureSize.height > 0,
+              let position = pointerPosition, position.visible,
+              let shape = pointerShape, shape.id == position.shapeId else {
+            pointerView.isHidden = true
+            return
+        }
+        let fit = min(bounds.width / pictureSize.width, bounds.height / pictureSize.height)
+        let size = CGSize(width: pictureSize.width * fit, height: pictureSize.height * fit)
+        pointerArea.frame = CGRect(
+            x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2, width: size.width, height: size.height)
+        let scale = size.width / CGFloat(position.desktopWidth)
+        pointerView.frame = CGRect(
+            x: CGFloat(position.x) * scale, y: CGFloat(position.y) * scale,
+            width: shape.size.width * scale, height: shape.size.height * scale)
+        pointerView.isHidden = false
     }
 
     override func draw(_ rect: CGRect) {
@@ -113,6 +179,11 @@ final class VideoView: MTKView {
         case .raw(let width, let height, let bgra)?: upload(width, height, bgra)
         case .decoded(let picture)?: use(picture)
         case nil: break
+        }
+
+        if let tex = texture, pictureSize != CGSize(width: tex.width, height: tex.height) {
+            pictureSize = CGSize(width: tex.width, height: tex.height)
+            layoutPointer()
         }
 
         guard let tex = texture,

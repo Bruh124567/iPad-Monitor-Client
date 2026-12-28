@@ -3,7 +3,7 @@ import Foundation
 import Network
 import UIKit
 
-/// Delegate callbacks for connect, disconnect and settings run on the main queue.
+/// Delegate callbacks for connect, disconnect, settings, pauses and the pointer run on the main queue.
 /// The two frame callbacks run off the main queue (VideoView.submit is thread-safe).
 protocol LinkServerDelegate: AnyObject {
     func linkDidConnect(_ params: SessionParams)
@@ -11,6 +11,9 @@ protocol LinkServerDelegate: AnyObject {
     func linkDidUpdateFlags(_ flags: FeatureFlags)
     func linkDidReceiveFrame(width: Int, height: Int, bgra: Data)
     func linkDidDecodeFrame(_ picture: CVPixelBuffer)
+    func linkDidPauseVideo()
+    func linkDidReceiveCursor(shape: CursorShape)
+    func linkDidReceiveCursor(position: CursorPosition)
 }
 
 /// Listens on a local TCP port. The PC reaches that port through the USB cable (usbmuxd), so no
@@ -183,6 +186,20 @@ final class LinkServer {
                 showRawFrame(payload)
             case Proto.Video.frameH264:
                 showH264Frame(payload, ptsUs: h.ptsUs, c)
+            case Proto.Video.paused:
+                DispatchQueue.main.async { [weak self] in self?.delegate?.linkDidPauseVideo() }
+            default:
+                break
+            }
+        case .cursor:
+            guard established else { return }
+            switch h.type {
+            case Proto.Cursor.shape:
+                guard let shape = CursorShape(payload: payload) else { return }
+                DispatchQueue.main.async { [weak self] in self?.delegate?.linkDidReceiveCursor(shape: shape) }
+            case Proto.Cursor.position:
+                guard let position = CursorPosition(payload: payload) else { return }
+                DispatchQueue.main.async { [weak self] in self?.delegate?.linkDidReceiveCursor(position: position) }
             default:
                 break
             }
