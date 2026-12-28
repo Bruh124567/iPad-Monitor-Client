@@ -106,21 +106,25 @@ final class ConnectedViewController: UIViewController {
     }
     
     @objc private func openSettings() {
-        let vc = SettingsViewController { [weak self] flags in
-            self?.apply(flags: flags)
-            self?.link.sendSettingsUpdate(flags)
+        let vc = SettingsViewController(effectiveFlags: flags) { [weak self] preferences in
+            guard let self else { return }
+            // Switching off takes effect right away. Switching on waits for the PC's answer,
+            // because the PC may have the feature off.
+            let switchedOff = FeatureFlags.settings.subtracting(preferences)
+            self.apply(flags: self.flags.subtracting(switchedOff))
+            self.link.sendSettingsUpdate(preferences)
         }
         settingsViewController = vc
         vc.modalPresentationStyle = .pageSheet
         present(vc, animated: true)
     }
 
-    /// Called when the PC switches features on or off while connected.
+    /// Applies the features that are effectively on (iPad preferences AND PC switches).
+    /// Called with the PC's flags on connect and whenever it sends an update. Never saves them.
     func apply(flags: FeatureFlags) {
         self.flags = flags
-        AppSettings.apply(flags: flags)
         overlay.isHidden = !flags.contains(.overlay)
-        settingsViewController?.apply(flags: flags)
+        settingsViewController?.apply(effectiveFlags: flags)
     }
 
     /// Called by the root controller just before this screen is removed.

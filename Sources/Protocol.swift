@@ -32,6 +32,8 @@ struct FeatureFlags: OptionSet, Hashable {
     static let touch = FeatureFlags(rawValue: 1 << 0)
     static let audio = FeatureFlags(rawValue: 1 << 1)
     static let overlay = FeatureFlags(rawValue: 1 << 2)
+    /// The features the user can switch in Settings.
+    static let settings: FeatureFlags = [.touch, .audio, .overlay]
 }
 
 struct ByteWriter {

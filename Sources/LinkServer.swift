@@ -177,10 +177,11 @@ final class LinkServer {
                completion: .contentProcessed { _ in })
     }
 
-    /// Sends the current feature settings to the connected host.
-    func sendSettingsUpdate(_ flags: FeatureFlags) {
+    /// Sends this iPad's preferences to the PC, which answers with the effective flags.
+    func sendSettingsUpdate(_ preferences: FeatureFlags) {
         var writer = ByteWriter()
-        writer.u16(flags.rawValue)
+        writer.u16(preferences.rawValue)
+        writer.u16(0)   // reserved, same layout as the PC's update
         let payload = writer.data
         queue.async { [weak self] in
             guard let self, self.established, let connection = self.connection else { return }

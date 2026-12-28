@@ -1,5 +1,7 @@
 import Foundation
 
+/// This iPad's own preferences. Only the user changes them, in Settings. The PC combines them with its
+/// own switches and answers with the effective flags, which must never be saved here.
 enum AppSettings {
     private static let defaults = UserDefaults.standard
 
@@ -28,7 +30,7 @@ enum AppSettings {
         return flags
     }
 
-    static func apply(flags: FeatureFlags) {
+    static func save(_ flags: FeatureFlags) {
         touchEnabled = flags.contains(.touch)
         audioEnabled = flags.contains(.audio)
         overlayEnabled = flags.contains(.overlay)
