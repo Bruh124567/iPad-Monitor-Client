@@ -54,18 +54,25 @@ def stream():
         time.sleep(gap)
 threading.Thread(target=stream,daemon=True).start()
 def note(n): print('NOTE %s t=%.1f sent=%d'%(n,time.time()-T0,sent),log[-12:])
-on.set(); time.sleep(8); shot('2-video'); note('streaming')
-on.clear()
-with lock: s.sendall(msg(1,3,struct.pack('<I',1)))
-time.sleep(1); shot('3-paused'); note('paused')
-on.set(); time.sleep(6); shot('4-resumed'); note('resumed')
-on.clear(); time.sleep(5); shot('5-silent'); note('silent')
-def still():
-    for _ in range(30):
-        with lock: frame(0); pos(900,700)
+ticks=[]
+def watch():
+    sampled=False
+    while True:
         time.sleep(.5)
-t=threading.Thread(target=still); t.start(); time.sleep(8); shot('6-still'); note('still'); t.join()
-# faster than this Mac can decode: what is the app busy with?
-gap=.1; on.set(); time.sleep(8); note('fast')
-r=subprocess.run(['sample','IPadMonitor','3','-mayDie'],capture_output=True,text=True); open('sample.txt','w').write(r.stdout+r.stderr)
-note('sampled'); time.sleep(5); note('fast+5'); on.clear(); time.sleep(12); note('drained'); shot('7-drained')
+        t=[float(x.split(':')[0]) for x in log if x[0].isdigit()]
+        if t and time.time()-T0-t[-1]>3 and not sampled:
+            sampled=True; print('STALL since %.1f'%t[-1])
+            subprocess.Popen('sample IPadMonitor 1 -file stall.txt; uptime; ps -Aro %cpu,comm | head -8',shell=True)
+threading.Thread(target=watch,daemon=True).start()
+def gaps(a):
+    t=[a]+[float(x.split(':')[0]) for x in log if x[0].isdigit() and float(x.split(':')[0])>a]+[time.time()-T0]
+    return max(y-x for x,y in zip(t,t[1:]))
+on.set(); time.sleep(8); on.clear(); time.sleep(1)
+for n,(msgd,pic,wait) in enumerate([(1,0,3),(1,0,15),(0,0,15),(1,1,1),(0,1,1),(1,0,15),(1,1,1)]):
+    if msgd:
+        with lock: s.sendall(msg(1,3,struct.pack('<I',1)))
+    if pic: shot('p%d'%n)
+    time.sleep(wait); a=time.time()-T0
+    on.set(); time.sleep(12); on.clear()
+    print('CASE %d paused-msg=%d screenshot=%d wait=%d resumed at %.1f longest gap %.1f'%(n,msgd,pic,wait,a,gaps(a))); time.sleep(1)
+time.sleep(60)

@@ -31,8 +31,8 @@ jobs:
           xcrun simctl install $UDID "$APP"
           xcrun simctl launch $UDID $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
           python3 -u ci-tmp/fakehost.py $UDID
-          grep -vE '^ +[+!:| ]*[0-9]+ (mach_msg|__psynch|__workq)' sample.txt | head -160 | cut -c1-200
-          for f in [1-7]-*.png; do sips -Z 700 -s format jpeg $f --out ${f%.png}.jpg >/dev/null; echo "IMG $f $(base64 -i ${f%.png}.jpg | tr -d '\n')"; done
+          test -f stall.txt && head -330 stall.txt | cut -c1-190
+          true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
