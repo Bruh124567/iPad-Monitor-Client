@@ -78,7 +78,7 @@ final class RootViewController: UIViewController, LinkServerDelegate {
     }
 
     func linkDidUpdateFlags(_ flags: FeatureFlags) {
-        connectedVC?.apply(flags: flags)
+        connectedVC?.applyFromPC(flags: flags)
     }
 
     func linkDidReceiveFrame(width: Int, height: Int, bgra: Data) {

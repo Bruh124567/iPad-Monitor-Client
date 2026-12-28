@@ -8,6 +8,8 @@ final class ConnectedViewController: UIViewController {
     private let videoView: VideoView
     private let link: LinkServer
     private var flags: FeatureFlags
+    /// The preferences without anything the PC turned on during this connection.
+    private var ownPreferences = AppSettings.flags
     private let overlay = PaddedLabel()
     private let config = UIButton(type: .system)
     private var timer: Timer?
@@ -107,19 +109,30 @@ final class ConnectedViewController: UIViewController {
     
     @objc private func openSettings() {
         let vc = SettingsViewController(flags: flags) { [weak self] flags in
-            self?.apply(flags: flags)
-            self?.link.sendSettingsUpdate(flags)
+            guard let self else { return }
+            let changed = self.flags.symmetricDifference(flags)
+            self.ownPreferences = self.ownPreferences.subtracting(changed).union(flags.intersection(changed))
+            self.apply(flags: flags)
+            self.link.sendSettingsUpdate(flags)
         }
         settingsViewController = vc
         vc.modalPresentationStyle = .pageSheet
         present(vc, animated: true)
     }
 
-    /// Applies the features that are on for this connection, whichever side switched them. Never saves them.
+    /// Applies the features that are on for this connection, whichever side switched them.
     func apply(flags: FeatureFlags) {
         self.flags = flags
         overlay.isHidden = !flags.contains(.overlay)
         settingsViewController?.apply(flags: flags)
+    }
+
+    /// Called when the PC reports which features are on. Saves the ones it turned on, but not the ones it
+    /// turned off. Built from `ownPreferences` each time, so an update that crosses with a switch moved here
+    /// is put right by the PC's next answer.
+    func applyFromPC(flags: FeatureFlags) {
+        AppSettings.save(ownPreferences.union(flags))
+        apply(flags: flags)
     }
 
     /// Called by the root controller just before this screen is removed.

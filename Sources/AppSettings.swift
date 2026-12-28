@@ -1,7 +1,7 @@
 import Foundation
 
-/// This iPad's own preferences, used when a connection starts. Only switches moved on this iPad are saved;
-/// changes made on the PC last for the current connection and must never be saved here.
+/// This iPad's own preferences, used when a connection starts. Switches moved on this iPad are saved, and so
+/// are features the PC turns on. A feature the PC turns off must never be saved here as off.
 enum AppSettings {
     private static let defaults = UserDefaults.standard
 
@@ -34,5 +34,11 @@ enum AppSettings {
         if flag.contains(.touch) { touchEnabled = enabled }
         if flag.contains(.audio) { audioEnabled = enabled }
         if flag.contains(.overlay) { overlayEnabled = enabled }
+    }
+
+    static func save(_ flags: FeatureFlags) {
+        touchEnabled = flags.contains(.touch)
+        audioEnabled = flags.contains(.audio)
+        overlayEnabled = flags.contains(.overlay)
     }
 }
