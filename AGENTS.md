@@ -24,6 +24,14 @@ This restriction does not apply to internal implementation details that have no 
 
 The goal is collaborative design and human-directed development.
 
+### Git Commit Attribution
+
+- Always include me as a co-author on every commit you create.
+- This applies to all repositories, branches, and subagents.
+- Preserve your own co-authorship for transparency.
+- Preserve co-authorship when squashing commits.
+- Ensure all delegated agents follow these instructions.
+
 ## Project Structure & Module Organization
 
 This is the iPad app for iPad Monitor. The Windows host lives in [ipad-monitor-host](https://github.com/Bruh124567/ipad-monitor-host). The app is written in Swift with UIKit, uses only Apple frameworks, and has no storyboards or package dependencies.
