@@ -22,6 +22,10 @@ enum Proto {
     enum Video {
         static let frameRawBgra: UInt16 = 1
     }
+    enum Touch {
+        static let contacts: UInt16 = 1
+        static let pointerInput: UInt16 = 2
+    }
     enum Telemetry {
         static let deviceStatus: UInt16 = 1
     }

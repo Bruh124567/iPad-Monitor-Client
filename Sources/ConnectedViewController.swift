@@ -1,11 +1,12 @@
 import UIKit
 
 
-final class ConnectedViewController: UIViewController {
+final class ConnectedViewController: UIViewController, UIGestureRecognizerDelegate {
     override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
 
     private let videoView: VideoView
+    private let touchView: TouchView
     private let link: LinkServer
     private var flags: FeatureFlags
     private let overlay = PaddedLabel()
@@ -14,10 +15,11 @@ final class ConnectedViewController: UIViewController {
     private var frameCount = 0
     private weak var settingsViewController: SettingsViewController?
 
-    init(videoView: VideoView, link: LinkServer, flags: FeatureFlags) {
+    init(videoView: VideoView, link: LinkServer, params: SessionParams) {
         self.videoView = videoView
         self.link = link
-        self.flags = flags
+        self.flags = params.flags
+        touchView = TouchView(pictureSize: CGSize(width: params.width, height: params.height))
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -25,16 +27,21 @@ final class ConnectedViewController: UIViewController {
         fatalError("init(coder:) is not supported")
     }
     
-    @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
-        let point = gesture.location(in: view)
-        let activationArea = CGRect(
+    /// Double tapping this top-right corner shows the Settings button.
+    private var activationArea: CGRect {
+        CGRect(
             x: view.bounds.maxX - 120,
             y: view.safeAreaInsets.top,
             width: 120,
             height: 120
         )
-        
-        guard activationArea.contains(point) else { return }
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        activationArea.contains(touch.location(in: view)) && touch.view?.isDescendant(of: config) != true
+    }
+
+    @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
         config.isHidden.toggle()
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             self.config.isHidden.toggle()
@@ -54,6 +61,16 @@ final class ConnectedViewController: UIViewController {
             videoView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             videoView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             videoView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+
+        touchView.translatesAutoresizingMaskIntoConstraints = false
+        touchView.onInput = { [weak self] type, payload in self?.link.sendTouch(type, payload) }
+        view.addSubview(touchView)
+        NSLayoutConstraint.activate([
+            touchView.topAnchor.constraint(equalTo: videoView.topAnchor),
+            touchView.bottomAnchor.constraint(equalTo: videoView.bottomAnchor),
+            touchView.leadingAnchor.constraint(equalTo: videoView.leadingAnchor),
+            touchView.trailingAnchor.constraint(equalTo: videoView.trailingAnchor),
         ])
 
         overlay.font = .monospacedDigitSystemFont(ofSize: 14, weight: .medium)
@@ -79,6 +96,10 @@ final class ConnectedViewController: UIViewController {
             )
         
         doubleTap.numberOfTapsRequired = 2
+        // Hold back touches in the corner until they turn out not to be a double tap. Otherwise the
+        // first tap would reach the PC and could close a maximized window.
+        doubleTap.delaysTouchesBegan = true
+        doubleTap.delegate = self
         view.addGestureRecognizer(doubleTap)
         
         config.setTitle("Settings", for: .normal)
@@ -121,6 +142,7 @@ final class ConnectedViewController: UIViewController {
         AppSettings.apply(flags: flags)
         overlay.isHidden = !flags.contains(.overlay)
         settingsViewController?.apply(flags: flags)
+        touchView.isOn = flags.contains(.touch)
     }
 
     /// Called by the root controller just before this screen is removed.

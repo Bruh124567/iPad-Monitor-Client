@@ -4,7 +4,7 @@ enum AppSettings {
     private static let defaults = UserDefaults.standard
 
     static func registerDefaults() {
-        defaults.register(defaults: ["touchEnabled": true, "audioEnabled": true, "overlayEnabled": true])
+        defaults.register(defaults: ["touchEnabled": true, "audioEnabled": true, "overlayEnabled": true, "trackpadMode": false])
     }
 
     static var touchEnabled: Bool {
@@ -18,6 +18,12 @@ enum AppSettings {
     static var overlayEnabled: Bool {
         get { defaults.bool(forKey: "overlayEnabled") }
         set { defaults.set(newValue, forKey: "overlayEnabled") }
+    }
+
+    /// Only this iPad uses it, so it is not one of the feature flags shared with the PC.
+    static var trackpadMode: Bool {
+        get { defaults.bool(forKey: "trackpadMode") }
+        set { defaults.set(newValue, forKey: "trackpadMode") }
     }
 
     static var flags: FeatureFlags {

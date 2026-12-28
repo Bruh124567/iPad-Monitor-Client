@@ -34,6 +34,12 @@ final class SettingsViewController: UIViewController {
         header.alignment = .center
 
         let touch = makeRow("Touch input", "Send touches on this screen to the PC.", flag: .touch)
+        let trackpadToggle = UISwitch()
+        trackpadToggle.isOn = AppSettings.trackpadMode
+        trackpadToggle.addAction(UIAction { [weak trackpadToggle] _ in
+            AppSettings.trackpadMode = trackpadToggle?.isOn ?? false
+        }, for: .valueChanged)
+        let trackpad = makeRow("Trackpad mode", "Move the PC's pointer like a laptop trackpad. When off, this iPad acts as a touchscreen.", toggle: trackpadToggle)
         let audio = makeRow("Audio", "Play the PC's sound on this iPad.", flag: .audio)
         let overlay = makeRow("Battery and FPS overlay", "Show them in the top-left corner while connected.", flag: .overlay)
 
@@ -43,7 +49,7 @@ final class SettingsViewController: UIViewController {
         footer.textColor = .gray
         footer.numberOfLines = 0
 
-        let stack = UIStackView(arrangedSubviews: [header, touch, audio, overlay, footer])
+        let stack = UIStackView(arrangedSubviews: [header, touch, trackpad, audio, overlay, footer])
         stack.axis = .vertical
         stack.spacing = 24
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -64,6 +70,17 @@ final class SettingsViewController: UIViewController {
     }
 
     private func makeRow(_ title: String, _ detail: String, flag: FeatureFlags) -> UIView {
+        let toggle = UISwitch()
+        toggle.isOn = AppSettings.flags.contains(flag)
+        toggles[flag] = toggle
+        toggle.addAction(UIAction { [weak self, weak toggle] _ in
+            guard let self, let toggle else { return }
+            self.set(flag: flag, enabled: toggle.isOn)
+        }, for: .valueChanged)
+        return makeRow(title, detail, toggle: toggle)
+    }
+
+    private func makeRow(_ title: String, _ detail: String, toggle: UISwitch) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
         titleLabel.textColor = .white
@@ -79,13 +96,7 @@ final class SettingsViewController: UIViewController {
         labels.axis = .vertical
         labels.spacing = 2
 
-        let toggle = UISwitch()
-        toggle.isOn = AppSettings.flags.contains(flag)
-        toggles[flag] = toggle
-        toggle.addAction(UIAction { [weak self, weak toggle] _ in
-            guard let self, let toggle else { return }
-            self.set(flag: flag, enabled: toggle.isOn)
-        }, for: .valueChanged)
+        toggle.accessibilityLabel = title
 
         let row = UIStackView(arrangedSubviews: [labels, toggle])
         row.axis = .horizontal
