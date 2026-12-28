@@ -40,10 +40,24 @@ def frame(i): s.sendall(msg(1,2,struct.pack('<III',1280,800,int(i%len(pics)==0))
 def pos(x,y): s.sendall(msg(5,1,struct.pack('<iiIIII',x,y,2560,1600,1,1)))
 frame(1); time.sleep(1)       # not a keyframe: must ask for one
 print('after non-keyframe',log)
-for i in range(60): frame(i); pos(i*20,800); time.sleep(.1)
-shot('2-video'); print('while streaming',log)
-s.sendall(msg(1,3,struct.pack('<I',1))); time.sleep(.6); shot('3-paused')
-for i in range(20): frame(i); time.sleep(.1)
-shot('4-resumed'); time.sleep(4); shot('6-silent'); print('end',log)
-# raw test picture still works
-s.sendall(msg(1,1,struct.pack('<III',64,64,256)+bytes([0,160,0,255])*4096)); pos(1280,800); time.sleep(.5); shot('5-raw')
+on=threading.Event(); lock=threading.Lock()
+def stream():
+    i=0
+    while True:
+        on.wait()
+        with lock: frame(i); pos(900+i%200,700)
+        i+=1; time.sleep(.1)
+threading.Thread(target=stream,daemon=True).start()
+def note(n): print(n,log[-6:])
+on.set(); time.sleep(5); shot('2-video'); note('streaming')
+on.clear(); time.sleep(.5)
+with lock: s.sendall(msg(1,3,struct.pack('<I',1)))
+shot('3-paused'); note('paused')
+on.set(); time.sleep(3); shot('4-resumed'); note('resumed')
+on.clear(); time.sleep(4); shot('6-silent'); note('silent')
+# a still desktop, repeated twice a second, isn't a pause
+def still():
+    for _ in range(40):
+        with lock: frame(0); pos(900,700)
+        time.sleep(.5)
+t=threading.Thread(target=still); t.start(); time.sleep(8); shot('5-still'); note('still')
