@@ -26,6 +26,12 @@ enum AppSettings {
         set { defaults.set(newValue, forKey: "trackpadMode") }
     }
 
+    /// Slider position from -1 (slowest) to 1 (fastest). 0 is normal speed.
+    static var trackpadSpeed: Float {
+        get { defaults.float(forKey: "trackpadSpeed") }
+        set { defaults.set(newValue, forKey: "trackpadSpeed") }
+    }
+
     static var flags: FeatureFlags {
         var flags: FeatureFlags = []
         if touchEnabled { flags.insert(.touch) }

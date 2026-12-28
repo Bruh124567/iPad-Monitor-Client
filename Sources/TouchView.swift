@@ -34,8 +34,11 @@ final class TouchView: UIView {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // A change of mode waits until every finger has lifted.
-        if self.touches.isIdle && trackpad.isIdle { usesTrackpad = AppSettings.trackpadMode }
+        // A change of mode or speed waits until every finger has lifted.
+        if self.touches.isIdle && trackpad.isIdle {
+            usesTrackpad = AppSettings.trackpadMode
+            trackpad.speed = TrackpadTracker.speed(forSlider: AppSettings.trackpadSpeed)
+        }
         report(touches, .down)
     }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { report(touches, .move) }

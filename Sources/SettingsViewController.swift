@@ -36,8 +36,17 @@ final class SettingsViewController: UIViewController {
         let touch = makeRow("Touch input", "Send touches on this screen to the PC.", flag: .touch)
         let trackpadToggle = UISwitch()
         trackpadToggle.isOn = AppSettings.trackpadMode
-        trackpadToggle.addAction(UIAction { [weak trackpadToggle] _ in
-            AppSettings.trackpadMode = trackpadToggle?.isOn ?? false
+        let trackpadSpeed = makeSpeedRow()
+        trackpadSpeed.isHidden = !trackpadToggle.isOn
+        trackpadSpeed.alpha = trackpadToggle.isOn ? 1 : 0
+        trackpadToggle.addAction(UIAction { [weak self, weak trackpadToggle] _ in
+            guard let self, let isOn = trackpadToggle?.isOn else { return }
+            AppSettings.trackpadMode = isOn
+            UIView.animate(withDuration: 0.25) {
+                trackpadSpeed.isHidden = !isOn
+                trackpadSpeed.alpha = isOn ? 1 : 0
+                self.view.layoutIfNeeded()
+            }
         }, for: .valueChanged)
         let trackpad = makeRow("Trackpad mode", "Move the PC's pointer like a laptop trackpad. When off, this iPad acts as a touchscreen.", toggle: trackpadToggle)
         let audio = makeRow("Audio", "Play the PC's sound on this iPad.", flag: .audio)
@@ -49,7 +58,7 @@ final class SettingsViewController: UIViewController {
         footer.textColor = .gray
         footer.numberOfLines = 0
 
-        let stack = UIStackView(arrangedSubviews: [header, touch, trackpad, audio, overlay, footer])
+        let stack = UIStackView(arrangedSubviews: [header, touch, trackpad, trackpadSpeed, audio, overlay, footer])
         stack.axis = .vertical
         stack.spacing = 24
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -78,6 +87,33 @@ final class SettingsViewController: UIViewController {
             self.set(flag: flag, enabled: toggle.isOn)
         }, for: .valueChanged)
         return makeRow(title, detail, toggle: toggle)
+    }
+
+    /// Shown below the Trackpad mode switch while it is on.
+    private func makeSpeedRow() -> UIView {
+        let label = UILabel()
+        label.text = "Trackpad speed"
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 17, weight: .semibold)
+        label.setContentHuggingPriority(.required, for: .horizontal)
+
+        let slider = UISlider()
+        slider.minimumValue = -1
+        slider.maximumValue = 1
+        slider.value = AppSettings.trackpadSpeed
+        slider.minimumValueImage = UIImage(systemName: "tortoise.fill")
+        slider.maximumValueImage = UIImage(systemName: "hare.fill")
+        slider.tintColor = .lightGray
+        slider.accessibilityLabel = label.text
+        slider.addAction(UIAction { [weak slider] _ in
+            AppSettings.trackpadSpeed = slider?.value ?? 0
+        }, for: .valueChanged)
+
+        let row = UIStackView(arrangedSubviews: [label, slider])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 24
+        return row
     }
 
     private func makeRow(_ title: String, _ detail: String, toggle: UISwitch) -> UIView {
