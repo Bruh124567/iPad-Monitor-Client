@@ -1,6 +1,7 @@
 import Foundation
 
-// Wire protocol shared with the Windows host. See PROTOCOL.md. All integers are little-endian.
+// Wire protocol shared with the Windows host. See PROTOCOL.md in the
+// ipad-monitor-host repository. All integers are little-endian.
 enum Proto {
     static let magic: UInt32 = 0x4E4D_5049   // bytes on the wire: 49 50 4D 4E
     static let version: UInt8 = 1

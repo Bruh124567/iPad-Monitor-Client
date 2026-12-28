@@ -92,7 +92,23 @@ final class H264Decoder {
                 allocator: kCFAllocatorDefault, parameterSetCount: sets.count, parameterSetPointers: pointers,
                 parameterSetSizes: sizes, nalUnitHeaderLength: 4, formatDescriptionOut: &format)
         }
-        return status == noErr ? format : nil
+        guard status == noErr, let created = format else { return nil }
+        return withDefaultColour(created)
+    }
+
+    /// PROTOCOL.md: colour is BT.709 when the stream doesn't say. VideoToolbox would have to guess.
+    private static func withDefaultColour(_ format: CMVideoFormatDescription) -> CMVideoFormatDescription {
+        guard CMFormatDescriptionGetExtension(format, extensionKey: kCMFormatDescriptionExtension_YCbCrMatrix) == nil,
+              var extensions = CMFormatDescriptionGetExtensions(format) as? [CFString: Any] else { return format }
+        extensions[kCMFormatDescriptionExtension_ColorPrimaries] = kCMFormatDescriptionColorPrimaries_ITU_R_709_2
+        extensions[kCMFormatDescriptionExtension_TransferFunction] = kCMFormatDescriptionTransferFunction_ITU_R_709_2
+        extensions[kCMFormatDescriptionExtension_YCbCrMatrix] = kCMFormatDescriptionYCbCrMatrix_ITU_R_709_2
+        let size = CMVideoFormatDescriptionGetDimensions(format)
+        var tagged: CMVideoFormatDescription?
+        let status = CMVideoFormatDescriptionCreate(
+            allocator: kCFAllocatorDefault, codecType: kCMVideoCodecType_H264, width: size.width, height: size.height,
+            extensions: extensions as CFDictionary, formatDescriptionOut: &tagged)
+        return status == noErr ? tagged ?? format : format
     }
 
     private static func makeSample(_ data: Data, format: CMVideoFormatDescription, ptsUs: UInt64) -> CMSampleBuffer? {

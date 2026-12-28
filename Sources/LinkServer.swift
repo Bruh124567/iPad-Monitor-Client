@@ -29,11 +29,12 @@ final class LinkServer {
 
     init() {
         // iOS takes the video decoder away from apps in the background, so start again from a keyframe.
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(willEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
+        _ = NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification, object: nil, queue: nil
+        ) { [weak self] _ in self?.restartVideo() }
     }
 
-    @objc private func willEnterForeground() {
+    private func restartVideo() {
         queue.async { [weak self] in
             guard let self = self, self.established, self.streamHasH264, let c = self.connection else { return }
             self.decoder.reset()
