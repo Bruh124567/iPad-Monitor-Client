@@ -1,0 +1,14 @@
+name: Check
+options: {bundleIdPrefix: tmp.check}
+settings: {SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: "YES"}
+targets:
+  Dummy: {type: application, platform: iOS, deploymentTarget: "16.0", sources: [Dummy]}
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: [UITests]
+    dependencies: [{target: Dummy}]
+    settings: {TEST_TARGET_NAME: Dummy, TARGETED_DEVICE_FAMILY: "1,2"}
+schemes:
+  UITests: {build: {targets: {UITests: all}}, test: {targets: [UITests]}}
