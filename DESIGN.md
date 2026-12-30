@@ -92,7 +92,7 @@ Current. Centered on black: large white spinner, title, hint text, then a gray c
 - Before the first picture, a large white spinner with "Waiting for video…" sits in the center. (Approved)
 - The FPS and battery overlay sits at the top left. (Current)
 - When video stops, "Video paused" appears at the top left under the overlay, or in its place when the overlay is off. (Approved)
-  - Style today: white text on system red at 55%. **This is changing:** it is hard to read over a bright picture and doesn't match the status colors. Don't restyle it until the owner picks a replacement.
+  - Style: black text on `.systemYellow` at 90%, because a pause may end by itself.
 - Double-tapping the top-right corner shows a Settings button for 3 seconds. (Current)
 
 ### Settings
