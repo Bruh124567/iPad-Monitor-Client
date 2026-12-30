@@ -71,8 +71,8 @@ final class ConnectedViewController: UIViewController {
 
         paused.text = "Video paused"
         paused.font = .systemFont(ofSize: 14, weight: .medium)
-        paused.textColor = .white
-        paused.backgroundColor = UIColor.systemRed.withAlphaComponent(0.55)
+        paused.textColor = .black
+        paused.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.9)
         paused.layer.cornerRadius = 8
         paused.clipsToBounds = true
         paused.isHidden = true
