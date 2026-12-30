@@ -11,11 +11,12 @@ struct TrackpadTracker {
     static let tapTime: TimeInterval = 0.25
     static let dragWindow: TimeInterval = 0.25   // how long a tap waits for a drag before it is released
 
-    /// Scales both pointer movement and scrolling.
-    var speed: CGFloat = 1
+    /// Scale pointer movement and scrolling. 1 is normal speed.
+    var pointerScale: CGFloat = 1
+    var scrollScale: CGFloat = 1
 
     /// From a third of normal speed at -1 to three times at 1, with equal steps feeling equal.
-    static func speed(forSlider position: Float) -> CGFloat {
+    static func scale(forSlider position: Float) -> CGFloat {
         CGFloat(pow(3, Double(min(max(position, -1), 1))))
     }
 
@@ -90,7 +91,9 @@ struct TrackpadTracker {
         }
         // Once a second finger has touched, the gesture scrolls and never moves the pointer.
         guard moved, !ignored, fingers.count == fingerCount, fingerCount <= 2 else { return [] }
-        let scale = speed * (fingerCount == 1 ? TrackpadTracker.pointerSpeed : TrackpadTracker.wheelSpeed / 2)   // mean of two fingers
+        let scale = fingerCount == 1
+            ? TrackpadTracker.pointerSpeed * pointerScale
+            : TrackpadTracker.wheelSpeed * scrollScale / 2   // mean of two fingers
         remainder.dx += delta.dx * scale
         remainder.dy += delta.dy * scale
         let x = Int16(clamping: Int(remainder.dx)), y = Int16(clamping: Int(remainder.dy))

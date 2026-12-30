@@ -26,10 +26,16 @@ enum AppSettings {
         set { defaults.set(newValue, forKey: "trackpadMode") }
     }
 
-    /// Slider position from -1 (slowest) to 1 (fastest). 0 is normal speed.
+    /// How fast the pointer moves in Trackpad mode: a slider position from -1 (slowest) to 1 (fastest).
+    /// 0 is normal speed.
     static var trackpadSpeed: Float {
         get { defaults.float(forKey: "trackpadSpeed") }
         set { defaults.set(newValue, forKey: "trackpadSpeed") }
+    }
+    /// How fast two fingers scroll in Trackpad mode, on the same scale as `trackpadSpeed`.
+    static var scrollSpeed: Float {
+        get { defaults.float(forKey: "scrollSpeed") }
+        set { defaults.set(newValue, forKey: "scrollSpeed") }
     }
 
     static var flags: FeatureFlags {

@@ -11,7 +11,7 @@ Touching the picture controls the PC. By default the iPad acts as a touchscreen.
 - Tap with two fingers to right-click, and move two fingers to scroll.
 - Tap, then touch again and move to drag.
 
-The **Trackpad speed** slider appears below the switch while Trackpad mode is on. It changes how fast the pointer moves and pages scroll.
+While Trackpad mode is on, two sliders appear below the switch: **Trackpad speed** for the pointer and **Scroll speed** for two-finger scrolling.
 
 # Build instructions
 

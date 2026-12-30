@@ -37,7 +37,8 @@ final class TouchView: UIView {
         // A change of mode or speed waits until every finger has lifted.
         if self.touches.isIdle && trackpad.isIdle {
             usesTrackpad = AppSettings.trackpadMode
-            trackpad.speed = TrackpadTracker.speed(forSlider: AppSettings.trackpadSpeed)
+            trackpad.pointerScale = TrackpadTracker.scale(forSlider: AppSettings.trackpadSpeed)
+            trackpad.scrollScale = TrackpadTracker.scale(forSlider: AppSettings.scrollSpeed)
         }
         report(touches, .down)
     }
