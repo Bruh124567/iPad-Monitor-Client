@@ -102,7 +102,8 @@ final class SettingsViewController: UIViewController {
         label.text = title
         label.textColor = .white
         label.font = .systemFont(ofSize: 17, weight: .semibold)
-        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let slider = UISlider()
         slider.minimumValue = -1
