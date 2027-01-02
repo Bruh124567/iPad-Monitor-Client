@@ -12,6 +12,13 @@ final class ConnectedViewController: UIViewController {
     private let config = UIButton(type: .system)
     private var timer: Timer?
     private var frameCount = 0
+    private let waiting = UIStackView()
+    private let paused = PaddedLabel()
+    private var lastFrameTime: CFTimeInterval?   // nil until the first frame of this connection
+
+    /// The PC says when video pauses. This covers the cases where it can't: it repeats the picture about twice
+    /// a second even when nothing changes, so a longer gap means that video has stopped.
+    private static let pausedAfter: CFTimeInterval = 2
     private weak var settingsViewController: SettingsViewController?
 
     init(videoView: VideoView, link: LinkServer, flags: FeatureFlags) {
@@ -61,16 +68,50 @@ final class ConnectedViewController: UIViewController {
         overlay.backgroundColor = UIColor.black.withAlphaComponent(0.55)
         overlay.layer.cornerRadius = 8
         overlay.clipsToBounds = true
-        overlay.translatesAutoresizingMaskIntoConstraints = false
-        overlay.isUserInteractionEnabled = false
-        view.addSubview(overlay)
+
+        paused.text = "Video paused"
+        paused.font = .systemFont(ofSize: 14, weight: .medium)
+        paused.textColor = .black
+        paused.backgroundColor = UIColor.systemYellow.withAlphaComponent(0.9)
+        paused.layer.cornerRadius = 8
+        paused.clipsToBounds = true
+        paused.isHidden = true
+
+        // Stacked, so "Video paused" takes the corner itself when the overlay is switched off.
+        let corner = UIStackView(arrangedSubviews: [overlay, paused])
+        corner.axis = .vertical
+        corner.alignment = .leading
+        corner.spacing = 8
+        corner.isUserInteractionEnabled = false
+        corner.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(corner)
         NSLayoutConstraint.activate([
-            overlay.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            overlay.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
+            corner.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            corner.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 8),
+        ])
+
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.color = .white
+        spinner.startAnimating()
+        let waitingLabel = UILabel()
+        waitingLabel.text = "Waiting for video…"
+        waitingLabel.font = .preferredFont(forTextStyle: .title3)
+        waitingLabel.textColor = .white
+        waiting.addArrangedSubview(spinner)
+        waiting.addArrangedSubview(waitingLabel)
+        waiting.axis = .vertical
+        waiting.alignment = .center
+        waiting.spacing = 16
+        waiting.isUserInteractionEnabled = false
+        waiting.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(waiting)
+        NSLayoutConstraint.activate([
+            waiting.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            waiting.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
 
         apply(flags: flags)
-        videoView.onFrameDrawn = { [weak self] in self?.frameCount += 1 }
+        videoView.onFrameDrawn = { [weak self] in self?.frameDrawn() }
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
         tick()
         let doubleTap = UITapGestureRecognizer(
@@ -131,7 +172,26 @@ final class ConnectedViewController: UIViewController {
         videoView.removeFromSuperview()
     }
 
+    private func frameDrawn() {
+        frameCount += 1
+        lastFrameTime = CACurrentMediaTime()
+        waiting.isHidden = true
+        setPaused(false)
+    }
+
+    /// Called when the PC stops sending video, for example at its lock screen. The next frame ends the pause.
+    func videoPaused() {
+        // Before the first frame, "Waiting for video" already says it.
+        if lastFrameTime != nil { setPaused(true) }
+    }
+
+    private func setPaused(_ isPaused: Bool) {
+        paused.isHidden = !isPaused
+        videoView.hidesPointer = isPaused
+    }
+
     private func tick() {
+        if let last = lastFrameTime, CACurrentMediaTime() - last > ConnectedViewController.pausedAfter { setPaused(true) }
         let fps = frameCount
         frameCount = 0
         let device = UIDevice.current

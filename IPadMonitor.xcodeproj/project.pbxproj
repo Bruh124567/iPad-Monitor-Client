@@ -18,6 +18,8 @@
 		E7335B617A9FD7880B30E70A /* DisconnectedViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5668C42058ADE3B033CF0379 /* DisconnectedViewController.swift */; };
 		F61B93737BA786AB09F8903B /* VideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA03FC986B2F7D586C033CB /* VideoView.swift */; };
 		F8D7DD1E1770D33B3027AF7B /* ConnectedViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97C775F26A4DCCDD5717984C /* ConnectedViewController.swift */; };
+		A1C4E07B52D94F6E8B3071D3 /* H264Decoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C4E07B52D94F6E8B3071D2 /* H264Decoder.swift */; };
+		A1C4E07B52D94F6E8B3071D5 /* H264Stream.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C4E07B52D94F6E8B3071D4 /* H264Stream.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +36,8 @@
 		D7D70AD62233210674BCE0CC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DDB8BFC8D7B116397043E21B /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		E0C342F5A1D35CA5E6C71A00 /* RootViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootViewController.swift; sourceTree = "<group>"; };
+		A1C4E07B52D94F6E8B3071D2 /* H264Decoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = H264Decoder.swift; sourceTree = "<group>"; };
+		A1C4E07B52D94F6E8B3071D4 /* H264Stream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = H264Stream.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -61,6 +65,8 @@
 				97C775F26A4DCCDD5717984C /* ConnectedViewController.swift */,
 				5668C42058ADE3B033CF0379 /* DisconnectedViewController.swift */,
 				D7D70AD62233210674BCE0CC /* Info.plist */,
+				A1C4E07B52D94F6E8B3071D2 /* H264Decoder.swift */,
+				A1C4E07B52D94F6E8B3071D4 /* H264Stream.swift */,
 				CD600AA0157BE5024FC20661 /* LinkServer.swift */,
 				D441A5091FCAC95C165E2294 /* Protocol.swift */,
 				E0C342F5A1D35CA5E6C71A00 /* RootViewController.swift */,
@@ -143,6 +149,8 @@
 				4A1A08AF95087F49CD3F5F65 /* AppSettings.swift in Sources */,
 				F8D7DD1E1770D33B3027AF7B /* ConnectedViewController.swift in Sources */,
 				E7335B617A9FD7880B30E70A /* DisconnectedViewController.swift in Sources */,
+				A1C4E07B52D94F6E8B3071D3 /* H264Decoder.swift in Sources */,
+				A1C4E07B52D94F6E8B3071D5 /* H264Stream.swift in Sources */,
 				B5545412DA0CF49458635D11 /* LinkServer.swift in Sources */,
 				2483F04330B25F4300004A4D /* SceneDelegate.swift in Sources */,
 				3785D5746CFA7A5071F83506 /* Protocol.swift in Sources */,

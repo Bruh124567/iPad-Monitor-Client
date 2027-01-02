@@ -51,16 +51,18 @@ This is the iPad app for iPad Monitor. The Windows host lives in [ipad-monitor-h
 - `Sources/DisconnectedViewController.swift`, `Sources/ConnectedViewController.swift`, and `Sources/SettingsViewController.swift` are the app's screens.
 - `Sources/LinkServer.swift` listens on TCP port 7878 and handles the connection. The PC reaches that port through the USB cable, so no Wi-Fi is involved.
 - `Sources/Protocol.swift` contains the wire protocol: message IDs, feature flags, and frame encoding and parsing.
-- `Sources/VideoView.swift` draws received frames with Metal.
+- `Sources/H264Stream.swift` splits the PC's H.264 messages into the parts VideoToolbox needs. It uses only Foundation.
+- `Sources/H264Decoder.swift` decodes those with VideoToolbox.
+- `Sources/VideoView.swift` draws raw and decoded frames with Metal, and the PC's mouse pointer on top of them.
 - `Sources/AppSettings.swift` stores the touch, audio, and overlay settings in `UserDefaults`.
 - `Sources/AppIcon.icon` is the Icon Composer app icon.
 - `.github/workflows/ios.yml` builds the app on a macOS runner.
 
-The app currently shows uncompressed BGRA frames. The touch and audio switches are synced with the PC, but the app does not send touches or play sound yet.
+The app shows H.264 video and the host's uncompressed test picture. It shows "Waiting for video…" until the first frame, and "Video paused" when the PC pauses video or frames stop for 2 seconds. The touch and audio switches are synced with the PC, but the app does not send touches or play sound yet.
 
 ## Working With the Windows Host
 
-`Sources/Protocol.swift` must match `src/protocol.h` in the host repository. When a message changes, update both sides and link the two pull requests. All integers are little-endian.
+`PROTOCOL.md` in the host repository describes every message. `Sources/Protocol.swift` here and `src/protocol.h` there must match it. When a message changes, update `PROTOCOL.md` first, then both sides, and link the two pull requests. All integers are little-endian.
 
 For example, a new feature flag needs the same bit in `FeatureFlags` here and in the host's `kFeature...` constants.
 
@@ -86,7 +88,7 @@ Use Swift 5 language mode, four-space indentation, and same-line opening braces.
 
 - `PascalCase` types, `camelCase` functions and properties, and `final` classes.
 - Views and constraints are built in code.
-- `LinkServer` does its network work on its own queue. Connect, disconnect, and settings callbacks arrive on the main queue, but `linkDidReceiveFrame` arrives on the network queue. Update UIKit only on the main queue.
+- `LinkServer` does its network work on its own queue. Its delegate callbacks arrive on the main queue, except `linkDidReceiveFrame` and `linkDidDecodeFrame`, which don't. Update UIKit only on the main queue.
 
 No formatter or linter is configured.
 
@@ -96,6 +98,7 @@ The repository has no automated tests. Build the app, then test changes on an iP
 
 - The app shows the waiting screen, connects, and displays the PC's picture.
 - Changing a setting on either side while connected updates the other side.
+- Live video appears, the pointer follows the PC's mouse, and video returns after switching apps or unlocking the PC.
 - Unplugging the cable shows the connection lost alert, and the app connects again afterward.
 
 If you cannot build or run the app, say so in the pull request and list what still needs testing.

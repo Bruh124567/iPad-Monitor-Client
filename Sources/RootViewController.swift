@@ -1,3 +1,4 @@
+import CoreVideo
 import UIKit
 
 /// Owns the link to the PC and swaps between the disconnected screen (with Settings) and the
@@ -83,5 +84,21 @@ final class RootViewController: UIViewController, LinkServerDelegate {
 
     func linkDidReceiveFrame(width: Int, height: Int, bgra: Data) {
         videoView.submit(width: width, height: height, bgra: bgra)
+    }
+
+    func linkDidDecodeFrame(_ picture: CVPixelBuffer) {
+        videoView.submit(picture)
+    }
+
+    func linkDidPauseVideo() {
+        connectedVC?.videoPaused()
+    }
+
+    func linkDidReceiveCursor(shape: CursorShape) {
+        videoView.setPointer(shape: shape)
+    }
+
+    func linkDidReceiveCursor(position: CursorPosition) {
+        videoView.setPointer(position: position)
     }
 }
