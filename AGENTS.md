@@ -54,6 +54,7 @@ This is the iPad app for iPad Monitor. The Windows host lives in [ipad-monitor-h
 - `Sources/VideoView.swift` draws received frames with Metal.
 - `Sources/AppSettings.swift` stores the touch, audio, and overlay settings in `UserDefaults`.
 - `Sources/AppIcon.icon` is the Icon Composer app icon.
+- `.github/workflows/ios.yml` builds the app on a macOS runner.
 
 The app currently shows uncompressed BGRA frames. The touch and audio switches are synced with the PC, but the app does not send touches or play sound yet.
 
@@ -74,6 +75,8 @@ xcodebuild -project IPadMonitor.xcodeproj -scheme IPadMonitor \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
 ```
+
+GitHub Actions runs this same build on every push and pull request (`.github/workflows/ios.yml`). It checks only that the app compiles. It does not sign the app, run it, or produce a download.
 
 The project lists its files individually. Add each new Swift file to the `IPadMonitor` target, or Xcode will not compile it.
 
