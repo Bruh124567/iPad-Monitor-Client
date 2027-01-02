@@ -11,6 +11,9 @@
 		24B7053030B267A8000D2617 /* AppIcon.icon in Sources */ = {isa = PBXBuildFile; fileRef = 24B7052F30B2675D000D2617 /* AppIcon.icon */; };
 		2D2D9DEE677DFE08A3D2AA55 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3726507C3AB5B541DCA0590F /* AppDelegate.swift */; };
 		3785D5746CFA7A5071F83506 /* Protocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = D441A5091FCAC95C165E2294 /* Protocol.swift */; };
+		A1B7C3D5E9F1024682460B01 /* TouchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7C3D5E9F1024682460B02 /* TouchView.swift */; };
+		A1B7C3D5E9F1024682460A01 /* TouchTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7C3D5E9F1024682460A02 /* TouchTracker.swift */; };
+		A1B7C3D5E9F1024682460C01 /* TrackpadTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B7C3D5E9F1024682460C02 /* TrackpadTracker.swift */; };
 		4A1A08AF95087F49CD3F5F65 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB8BFC8D7B116397043E21B /* AppSettings.swift */; };
 		4B01A506F0483118357689EC /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9A5372E4B89765BB280207 /* SettingsViewController.swift */; };
 		B5545412DA0CF49458635D11 /* LinkServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD600AA0157BE5024FC20661 /* LinkServer.swift */; };
@@ -31,6 +34,9 @@
 		97C775F26A4DCCDD5717984C /* ConnectedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedViewController.swift; sourceTree = "<group>"; };
 		CD600AA0157BE5024FC20661 /* LinkServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkServer.swift; sourceTree = "<group>"; };
 		D441A5091FCAC95C165E2294 /* Protocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Protocol.swift; sourceTree = "<group>"; };
+		A1B7C3D5E9F1024682460B02 /* TouchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchView.swift; sourceTree = "<group>"; };
+		A1B7C3D5E9F1024682460A02 /* TouchTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchTracker.swift; sourceTree = "<group>"; };
+		A1B7C3D5E9F1024682460C02 /* TrackpadTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackpadTracker.swift; sourceTree = "<group>"; };
 		D7D70AD62233210674BCE0CC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DDB8BFC8D7B116397043E21B /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		E0C342F5A1D35CA5E6C71A00 /* RootViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootViewController.swift; sourceTree = "<group>"; };
@@ -63,6 +69,9 @@
 				D7D70AD62233210674BCE0CC /* Info.plist */,
 				CD600AA0157BE5024FC20661 /* LinkServer.swift */,
 				D441A5091FCAC95C165E2294 /* Protocol.swift */,
+				A1B7C3D5E9F1024682460B02 /* TouchView.swift */,
+				A1B7C3D5E9F1024682460A02 /* TouchTracker.swift */,
+				A1B7C3D5E9F1024682460C02 /* TrackpadTracker.swift */,
 				E0C342F5A1D35CA5E6C71A00 /* RootViewController.swift */,
 				0D9A5372E4B89765BB280207 /* SettingsViewController.swift */,
 				5CA03FC986B2F7D586C033CB /* VideoView.swift */,
@@ -146,6 +155,9 @@
 				B5545412DA0CF49458635D11 /* LinkServer.swift in Sources */,
 				2483F04330B25F4300004A4D /* SceneDelegate.swift in Sources */,
 				3785D5746CFA7A5071F83506 /* Protocol.swift in Sources */,
+				A1B7C3D5E9F1024682460B01 /* TouchView.swift in Sources */,
+				A1B7C3D5E9F1024682460A01 /* TouchTracker.swift in Sources */,
+				A1B7C3D5E9F1024682460C01 /* TrackpadTracker.swift in Sources */,
 				C41A804CD9916C1BD32C4D2E /* RootViewController.swift in Sources */,
 				4B01A506F0483118357689EC /* SettingsViewController.swift in Sources */,
 				F61B93737BA786AB09F8903B /* VideoView.swift in Sources */,

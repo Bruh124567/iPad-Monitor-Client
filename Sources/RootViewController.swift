@@ -41,7 +41,7 @@ final class RootViewController: UIViewController, LinkServerDelegate {
     // MARK: LinkServerDelegate
 
     func linkDidConnect(_ params: SessionParams) {
-        let vc = ConnectedViewController(videoView: videoView, link: link, flags: params.flags)
+        let vc = ConnectedViewController(videoView: videoView, link: link, params: params)
         let swapIn = { [weak self] in
             guard let self = self else { return }
             self.connectedVC = vc

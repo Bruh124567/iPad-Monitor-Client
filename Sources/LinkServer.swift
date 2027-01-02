@@ -156,7 +156,7 @@ final class LinkServer {
             guard r.ok, w > 0, height > 0, stride == w * 4, pixels.count == stride * height else { return }
             delegate?.linkDidReceiveFrame(width: w, height: height, bgra: pixels)
         case .audio, .touch, .telemetry:
-            break   // audio and touch arrive in later steps
+            break   // audio arrives in a later step; touch and telemetry only go to the PC
         }
     }
 
@@ -185,6 +185,14 @@ final class LinkServer {
         queue.async { [weak self] in
             guard let self, self.established, let connection = self.connection else { return }
             self.write(connection, .control, Proto.Control.settingsUpdate, payload: payload)
+        }
+    }
+
+    /// `type` is one of Proto.Touch. The payload is built by TouchTracker or TrackpadTracker.
+    func sendTouch(_ type: UInt16, _ payload: Data) {
+        queue.async { [weak self] in
+            guard let self = self, self.established, let c = self.connection else { return }
+            self.write(c, .touch, type, payload: payload)
         }
     }
 
